@@ -1,0 +1,8 @@
+HARGEISA BUS PAY — ANDROID SOURCE PROJECT
+
+Faylkan ZIP waa mashruuca isha (source), MA AHA APK diyaar u ah rakibid.
+Si APK loo dhiso waxaa loo baahan yahay Android Studio, Android SDK iyo Gradle.
+Android Studio: Open > dooro galka HARGEISA_BUS_PAY_ANDROID_PROJECT > sug Gradle Sync > Build > Build APK(s).
+APK-ga debug wuxuu ka soo baxaa app/build/outputs/apk/debug/app-debug.apk.
+
+Noocani waa DEMO OFFLINE: ma wareejiyo lacag dhab ah, xogtuna qalabkan keliya ayay ku kaydsan tahay. Admin-ku ma laha gelitaan sir-gelin leh weli. Ha u adeegsan lacag ama xog rakaab oo dhab ah.

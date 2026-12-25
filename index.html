@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="so">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c6b48"><title>HARGEISA BUS PAY</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<style>
+:root{--green:#08794e;--dark:#102b22;--red:#c83d42;--blue:#2674c9;--bg:#f2f6f4;--muted:#64756d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#14251e}
+header{background:linear-gradient(120deg,#075b3c,#0b8c5b);color:#fff;padding:20px 16px 18px;border-radius:0 0 22px 22px}
+h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#d8f1e5;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px}
+.tabs{display:flex;gap:8px;overflow:auto;margin:0 0 14px}
+.tabs button,.btn{border:0;border-radius:12px;padding:12px 14px;background:#e1ebe6;color:#17382b;font-weight:700;white-space:nowrap}
+.tabs button.active,.btn.primary{background:var(--green);color:white}
+.panel{background:white;border-radius:16px;padding:15px;margin-bottom:13px;box-shadow:0 2px 10px #163b2b0d}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{padding:12px;border-radius:12px;background:#eff5f1}.stat b{display:block;font-size:24px}.stat small{color:var(--muted)}
+.seats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.seat{border:0;border-radius:11px;padding:13px 4px;color:white;font-weight:800;background:var(--red);min-height:56px}
+.seat.paid{background:#16834f}.seat.partial{background:var(--blue)}
+label{font-size:13px;font-weight:700;display:block;margin:10px 0 5px}
+input,select{width:100%;padding:12px;border:1px solid #d2ddd7;border-radius:10px;font-size:15px;background:white}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.qrgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.qrbox{border:1px solid #e0e8e3;border-radius:12px;padding:9px;text-align:center}
+.qrbox img{width:100%;max-width:145px;display:block;margin:auto}
+.qrbox b{font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #e8eeea}
+.hidden{display:none!important}.tag{display:inline-block;padding:5px 8px;border-radius:20px;background:#eaf4ee;color:#08794e;font-size:11px;font-weight:700}
+.notice{background:#fff4dc;border:1px solid #f0d59b;padding:11px;border-radius:11px;font-size:12px;line-height:1.5}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions .btn{flex:1}
+@media(max-width:420px){.seats{gap:6px}.seat{min-height:49px;padding:9px 2px}.qrgrid{gap:5px}.qrbox{padding:5px}.qrbox b{font-size:11px}}
+</style></head>
+<body>
+<header><h1>HARGEISA BUS PAY</h1><p>DRIVER ONLY · Nidaamka maamulka kuraasta iyo lacagaha</p></header>
+<main>
+<div class="tabs">
+<button class="active" data-tab="dashboard">Kuraasta</button>
+<button data-tab="payments">Lacagaha</button>
+<button data-tab="qrs">QR Codes</button>
+<button data-tab="profile">Akoonka</button>
+</div>
+<section id="dashboard">
+<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><div><b id="driverTitle">Darawal: Khadar</b><div class="muted">Baska demo · 35 kursi</div></div><span class="tag">DEMO</span></div></div>
+<div class="panel stats">
+<div class="stat"><b id="totalSeats">35</b><small>Kuraas</small></div>
+<div class="stat"><b id="paidCount">0</b><small>La bixiyey</small></div>
+<div class="stat"><b id="dueCount">35</b><small>Dhiman</small></div>
+</div>
+<div class="panel"><b>Xaaladda kuraasta</b><p class="muted">Taabo kursi si aad u aragto QR-kiisa ama aad u diiwaangeliso lacag demo ah.</p><div class="seats" id="seatGrid"></div></div>
+<div class="panel"><b>Wadarta la diiwaangeliyey</b><h2 id="totalMoney">0 SLS</h2><p class="muted">Lacagta demo-ga ee app-ka lagu calaamadeeyey; ma aha xaqiijin ka timid shirkad lacag.</p></div>
+</section>
+<section id="payments" class="hidden">
+<div class="panel"><b>Taariikhda lacagaha</b><p class="muted">Diiwaanka lacagaha lagu calaamadeeyey demo ahaan.</p><div style="overflow:auto"><table><thead><tr><th>Kursi</th><th>Habka</th><th>Qadar</th><th>Xaalad</th></tr></thead><tbody id="history"></tbody></table></div></div>
+</section>
+<section id="qrs" class="hidden">
+<div class="panel"><b>QR-yada kuraasta</b><p class="muted">Kursi kasta wuxuu leeyahay 3 QR oo gaar ah: ZAAD, eDahab iyo Kash Plus. Daabac sticker-ka oo ku dheji kursiga saxda ah.</p>
+<label>Dooro kursiga</label><select id="qrSeat"></select><div class="qrgrid" id="qrDisplay"></div>
+<div class="actions" style="margin-top:12px"><button class="btn primary" onclick="window.print()">Daabac / Save PDF</button></div></div>
+</section>
+<section id="profile" class="hidden">
+<div class="panel"><b>Xogta darawalka iyo koontooyinka</b>
+<label>Magaca darawalka</label><input id="driverName" value="Khadar">
+<label>Aqoonsiga darawalka</label><input id="driverCode" value="HBP-KHADAR-001" readonly>
+<div class="row"><div><label>ZAAD</label><input id="zaad" placeholder="Lambarka ZAAD"></div><div><label>eDahab</label><input id="edahab" placeholder="Lambarka eDahab"></div></div>
+<label>Kash Plus</label><input id="kash" placeholder="Lambarka Kash Plus">
+<div class="actions" style="margin-top:12px"><button class="btn primary" onclick="saveProfile()">Kaydi xogta</button></div>
+<p class="muted">Xogtan waxay ku kaydsan tahay browser-ka qalabkan oo keliya.</p></div>
+<div class="panel"><b>Lacagta kursiga</b><h2>2,000 SLS</h2><p class="muted">Lambarrada demo-ga ee hadda lagu muujinayo:</p>
+<p>ZAAD: <b>*220*8211827*2000#</b></p><p>eDahab: <b>*220*654014467*2000#</b></p><p>Kash Plus: <b>*770*638211827*2000#</b></p></div>
+<div class="notice"><b>MUHIIM:</b> Noocani waa tijaabo (prototype). Lacagta dhabta ah si toos ah uguma xidhna ZAAD, eDahab ama Kash Plus. Calaamadda “lacag la bixiyey” waa diiwaangelin gacanta ah oo demo ah. Xaqiijin toos ah waxay u baahan tahay API rasmi ah, oggolaansho iyo server ammaan ah.</div>
+</section>
+</main>
+<div id="modal" class="hidden" style="position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:18px">
+<div class="panel" style="width:min(100%,440px);max-height:90vh;overflow:auto">
+<div style="display:flex;justify-content:space-between"><h3 id="modalTitle">Kursiga</h3><button class="btn" onclick="closeModal()">Xidh</button></div>
+<div id="modalBody"></div></div></div>
+<script>
+const providers=[["ZAAD","ZAAD","*220*8211827*2000#"],["EDAHAB","eDahab","*220*654014467*2000#"],["KASHPLUS","Kash Plus","*770*638211827*2000#"]];
+let data=JSON.parse(localStorage.getItem("hbp_driver_demo")||'{"name":"Khadar","code":"HBP-KHADAR-001","accounts":{},"seats":{},"history":[]}');
+const money=n=>Number(n||0).toLocaleString("en-US")+" SLS";
+function persist(){localStorage.setItem("hbp_driver_demo",JSON.stringify(data));render()}
+function render(){
+ document.getElementById("driverTitle").textContent="Darawal: "+data.name;
+ document.getElementById("driverName").value=data.name;
+ document.getElementById("driverCode").value=data.code;
+ ["zaad","edahab","kash"].forEach(k=>document.getElementById(k).value=data.accounts[k]||"");
+ let paid=0,total=0,grid="";
+ for(let i=1;i<=35;i++){let s=data.seats[i]||{};if(s.status==="paid"){paid++;total+=2000}let cl=s.status==="paid"?"paid":s.status==="partial"?"partial":"";grid+=`<button class="seat ${cl}" onclick="openSeat(${i})">${String(i).padStart(2,"0")}</button>`}
+ document.getElementById("seatGrid").innerHTML=grid;
+ document.getElementById("paidCount").textContent=paid;document.getElementById("dueCount").textContent=35-paid;document.getElementById("totalMoney").textContent=money(total);
+ document.getElementById("history").innerHTML=data.history.slice().reverse().map(x=>`<tr><td>${x.seat}</td><td>${x.provider}</td><td>${money(x.amount)}</td><td>${x.status}</td></tr>`).join("")||'<tr><td colspan="4">Weli wax lacag ah lama diiwaangelin.</td></tr>';
+}
+function saveProfile(){data.name=document.getElementById("driverName").value.trim()||"Darawal";data.accounts={zaad:document.getElementById("zaad").value,edahab:document.getElementById("edahab").value,kash:document.getElementById("kash").value};persist();alert("Xogta demo-ga waa la kaydiyey.")}
+function openSeat(n){let p=providers.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("");document.getElementById("modalTitle").textContent="Kursiga "+String(n).padStart(2,"0");document.getElementById("modalBody").innerHTML=`<p class="muted">Qiimaha kursiga: 2,000 SLS</p><label>Shirkadda lacagta</label><select id="payProvider">${p}<option value="CASH">Cash</option></select><label>Qadarka la helay</label><input id="payAmount" type="number" value="2000"><label>Lambarka macaamilka (haddii jiro)</label><input id="txn" placeholder="Transaction ID"><div class="actions" style="margin-top:14px"><button class="btn primary" onclick="markPayment(${n})">Diiwaangeli lacagta (DEMO)</button><button class="btn" onclick="showSeatQR(${n})">Eeg QR</button></div><p class="muted">Tani ma xaqiijinayso lacagta shirkadda; waa gelin gacanta ah oo tijaabo ah.</p>`;document.getElementById("modal").classList.remove("hidden")}
+function markPayment(n){let amount=Number(document.getElementById("payAmount").value),provider=document.getElementById("payProvider").value;if(!amount||amount<1)return alert("Geli qadarka saxda ah");let status=amount>=2000?"paid":"partial";data.seats[n]={status};data.history.push({seat:String(n).padStart(2,"0"),provider,amount,txn:document.getElementById("txn").value,time:new Date().toISOString(),status:status==="paid"?"La bixiyey (DEMO)":"Qayb ahaan (DEMO)"});persist();closeModal()}
+function closeModal(){document.getElementById("modal").classList.add("hidden")}
+function showSeatQR(n){closeModal();document.getElementById("qrSeat").value=n;showQR(n);document.querySelector('[data-tab="qrs"]').click()}
+function showQR(n){document.getElementById("qrDisplay").innerHTML=providers.map(p=>`<div class="qrbox"><img src="qr/seat_${String(n).padStart(2,"0")}_${p[0].toLowerCase()}.png"><b>${p[1]}</b><div class="muted">Kursi ${n}</div></div>`).join("")}
+document.getElementById("qrSeat").innerHTML=Array.from({length:35},(_,i)=>`<option value="${i+1}">Kursiga ${i+1}</option>`).join("");
+document.getElementById("qrSeat").addEventListener("change",e=>showQR(Number(e.target.value)));
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");["dashboard","payments","qrs","profile"].forEach(id=>document.getElementById(id).classList.toggle("hidden",id!==b.dataset.tab));}));
+render();showQR(1);
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+</script></body></html>

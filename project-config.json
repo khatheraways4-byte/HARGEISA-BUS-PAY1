@@ -1,0 +1,20 @@
+{
+  "app_name": "HARGEISA BUS PAY",
+  "admin_contact": "638211827",
+  "seat_count_per_bus": 35,
+  "fare_sls": 2000,
+  "driver_registration_usd_per_year": 15,
+  "providers": {
+    "ZAAD": {
+      "ussd": "*220*8211827*2000#"
+    },
+    "eDahab": {
+      "ussd": "*220*654014467*2000#"
+    },
+    "Kash Plus": {
+      "ussd": "*770*638211827*2000#"
+    }
+  },
+  "verification": "NOT_INTEGRATED: official provider API/webhook required",
+  "data_status": "Values supplied in project discussion; merchant status must be confirmed with providers"
+}
